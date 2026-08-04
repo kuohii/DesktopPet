@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# 本地环境
+.claude/
+
+# 原始视频素材（已转成帧序列）
+*.mp4
+*.gif
+
+# 打包产物
+build/
+dist/
+*.spec.bak
+
+# 临时/调试
+_*.py
+_*.png
+_*.jpg
+_*.txt

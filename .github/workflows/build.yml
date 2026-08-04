@@ -1,0 +1,54 @@
+name: Build DesktopPet
+
+# 推送代码 / 打标签 / 手动触发时自动打包
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: DesktopPet-Windows
+          - os: macos-latest
+            artifact: DesktopPet-macOS
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install PySide6==6.6.3 pyinstaller
+
+      - name: Build with PyInstaller
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            python -m PyInstaller pet.spec --noconfirm --windowed
+          else
+            python -m PyInstaller pet.spec --noconfirm
+          fi
+
+      - name: Zip macOS app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          cd dist && zip -r DesktopPet-macOS.zip DesktopPet.app && cd ..
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/DesktopPet.exe
+            dist/DesktopPet-macOS.zip
+          if-no-files-found: error
