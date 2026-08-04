@@ -46,11 +46,18 @@ jobs:
         run: |
           cd dist && zip -r DesktopPet-macOS.zip DesktopPet.app && cd ..
 
-      - name: Upload artifact
+      - name: Upload Windows artifact
+        if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: |
-            DesktopPet-Windows.zip
-            DesktopPet-macOS.zip
+          name: DesktopPet-Windows
+          path: DesktopPet-Windows.zip
+          if-no-files-found: error
+
+      - name: Upload macOS artifact
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DesktopPet-macOS
+          path: DesktopPet-macOS.zip
           if-no-files-found: error
