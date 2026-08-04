@@ -30,13 +30,8 @@ jobs:
           pip install PySide6==6.6.3 pyinstaller
 
       - name: Build with PyInstaller
-        shell: bash
         run: |
-          if [[ "$RUNNER_OS" == "macOS" ]]; then
-            python -m PyInstaller pet.spec --noconfirm --windowed
-          else
-            python -m PyInstaller pet.spec --noconfirm
-          fi
+          python -m PyInstaller pet.spec --noconfirm
 
       - name: Zip macOS app
         if: runner.os == 'macOS'

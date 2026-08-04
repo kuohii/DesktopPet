@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller 打包配置（Windows + macOS 通用）
-#   Windows: python -m PyInstaller pet.spec          → dist/DesktopPet.exe（单文件）
-#   macOS:   python -m PyInstaller pet.spec --windowed → dist/DesktopPet.app（目录模式）
-# 注意：onefile 与 .app 冲突，Mac 必须用 onedir
+#   Windows: python -m PyInstaller pet.spec → dist/DesktopPet.exe（单文件）
+#   macOS:   python -m PyInstaller pet.spec → dist/DesktopPet.app（目录模式）
+# 注意：指定 spec 后不能加 --windowed 等命令行选项，窗口模式由 BUNDLE 处理
 
 import sys
 
