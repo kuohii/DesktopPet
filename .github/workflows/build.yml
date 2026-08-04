@@ -3,7 +3,7 @@ name: Build DesktopPet
 # 推送代码 / 打标签 / 手动触发时自动打包
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ['v*']
   workflow_dispatch:
 
