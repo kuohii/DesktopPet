@@ -6,10 +6,11 @@
 
 | 平台 | 文件 | 说明 |
 |------|------|------|
-| Windows | `DesktopPet.exe` | 双击即运行 |
-| macOS | `DesktopPet.app` | 双击即运行 |
+| Windows | `DesktopPet-Windows.zip` | 解压后运行文件夹里的 `DesktopPet.exe` |
+| macOS | `DesktopPet-macOS.zip` | 解压后得到 `DesktopPet.app`，双击运行 |
 
-- 免安装、免 Python、单文件
+- 免安装、免 Python
+- **请保持整个文件夹完整**（程序依赖同目录的 `_internal` 文件夹）
 - 数据（配置/素材）存在用户目录：
   - Windows: `%LOCALAPPDATA%\DesktopPet\`
   - macOS: `~/Library/Application Support/DesktopPet/`
@@ -28,7 +29,8 @@
 ```bash
 pip install PySide6 pyinstaller
 python -m PyInstaller pet.spec --noconfirm
-# 产物: dist/DesktopPet.exe
+# 产物: dist/DesktopPet/（整个文件夹，含 DesktopPet.exe + _internal）
+# 分发时压缩整个文件夹成 zip
 ```
 
 ### 自动打包（Windows + macOS 双平台，无需 Mac）

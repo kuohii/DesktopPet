@@ -33,7 +33,14 @@ jobs:
         run: |
           python -m PyInstaller pet.spec --noconfirm
 
-      - name: Zip macOS app
+      - name: Package Windows build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/DesktopPet -DestinationPath DesktopPet-Windows.zip
+          ls DesktopPet-Windows.zip
+
+      - name: Package macOS build
         if: runner.os == 'macOS'
         shell: bash
         run: |
@@ -44,6 +51,6 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: |
-            dist/DesktopPet.exe
-            dist/DesktopPet-macOS.zip
+            DesktopPet-Windows.zip
+            DesktopPet-macOS.zip
           if-no-files-found: error
