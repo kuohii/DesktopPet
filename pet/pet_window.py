@@ -37,7 +37,7 @@ class PetWindow(QWidget):
         )
         self.setAttribute(Qt.WA_TranslucentBackground)
         pos = data.get("window", {})
-        self.move(int(pos.get("x", 200)), int(pos.get("y", 300)))
+        self._restore_pos = (int(pos.get("x", 200)), int(pos.get("y", 300)))
         self._bubble = BubbleWindow()
         self._bubble.clicked.connect(self._on_bubble_clicked)
         self._pressed = False
@@ -50,6 +50,21 @@ class PetWindow(QWidget):
         self._sleep_timer.timeout.connect(self._go_sleep)
         self._play_state("idle", loop=True)
         self._restart_sleep_timer()
+        # 位置校验放在最后：确保窗口几何信息已就绪
+        QTimer.singleShot(0, self._ensure_visible)
+
+    def _ensure_visible(self):
+        """窗口位置超出屏幕范围时自动移到可见位置（换电脑/分辨率后不丢失）"""
+        x, y = self._restore_pos
+        self.move(x, y)
+        screen = self.screen()
+        if screen is None:
+            return
+        avail = screen.availableGeometry()
+        w, h = self.width(), self.height()
+        if not (avail.left() <= x < avail.right() - w and
+                avail.top() <= y < avail.bottom() - h):
+            self.move(avail.center().x() - w // 2, avail.center().y() - h // 2)
 
     # ---------- 动画 ----------
 
