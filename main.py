@@ -3,26 +3,56 @@
 用法:
     python main.py           正常启动
     python main.py --selftest  无界面自检（不弹窗）
+
+启动时会在用户数据目录写日志（DesktopPet.log），遇到问题可查看日志排查。
 """
 
 import sys
+import traceback
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from pet.config import Config
 from pet.pet_window import PetWindow
 
+LOG_NAME = "DesktopPet.log"
+
+
+def _log(msg):
+    try:
+        from pet.app_paths import user_data_dir
+        path = user_data_dir() / LOG_NAME
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(msg + "\n")
+    except Exception:
+        pass
+
 
 def main():
-    app = QApplication(sys.argv)
-    _setup_macos_menu(app)
-    cfg = Config()
-    if not cfg.path.exists():
-        cfg.save()
-
-    win = PetWindow(cfg)
-    win.show()
-    sys.exit(app.exec())
+    _log("=== DesktopPet 启动 ===")
+    try:
+        app = QApplication(sys.argv)
+        _setup_macos_menu(app)
+        cfg = Config()
+        if not cfg.path.exists():
+            cfg.save()
+        win = PetWindow(cfg)
+        win.show()
+        _log("启动成功，进入事件循环")
+        sys.exit(app.exec())
+    except Exception:
+        _log("启动失败:\n" + traceback.format_exc())
+        # 弹窗提示（打包后控制台不可见，必须有可见的错误提示）
+        try:
+            from pet.app_paths import user_data_dir
+            log_path = user_data_dir() / LOG_NAME
+            QMessageBox.critical(None, "桌面宠物启动失败",
+                                 "启动时遇到错误，请查看日志文件：\n"
+                                 f"{log_path}\n\n"
+                                 + traceback.format_exc()[-500:])
+        except Exception:
+            pass
+        sys.exit(1)
 
 
 def _setup_macos_menu(app):
