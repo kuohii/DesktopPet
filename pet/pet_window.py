@@ -43,6 +43,8 @@ class PetWindow(QWidget):
         self._pressed = False
         self._moved = False
         self._drag_playing = False
+        self._current_state = None
+        self._current_looping = True
         self._press_global = None
         self._win_start = None
         self._sleep_timer = QTimer(self)
@@ -72,6 +74,8 @@ class PetWindow(QWidget):
         self._label.setPixmap(pm)
 
     def _play_state(self, state, loop=True, on_done=None):
+        self._current_state = state
+        self._current_looping = loop
         movie = self._animator.play(state, loop, on_done)
         if movie is not None:
             self._label.setMovie(movie)
@@ -177,8 +181,30 @@ class PetWindow(QWidget):
         menu = QMenu(self)
         menu.addAction("说句话", self._say_random)
         menu.addSeparator()
+        menu.addAction("放大", lambda: self._zoom(1.2))
+        menu.addAction("缩小", lambda: self._zoom(1 / 1.2))
+        menu.addSeparator()
         menu.addAction("退出", self.close)
         menu.exec(event.globalPos())
+
+    # ---------- 缩放 ----------
+
+    def _zoom(self, factor):
+        cur = float(self.cfg.data.get("scale", 1.0))
+        new = min(4.0, max(0.4, cur * factor))
+        if abs(new - cur) < 1e-6:
+            return
+        self.cfg.data["scale"] = round(new, 3)
+        self.cfg.save()
+        # 中心点保持不动
+        center = self.frameGeometry().center()
+        base_w, base_h = self._animator.max_size()
+        self.setFixedSize(max(1, int(base_w * new)), max(1, int(base_h * new)))
+        self.move(center.x() - self.width() // 2, center.y() - self.height() // 2)
+        self._bubble.reposition()
+        # 当前动画帧可能已按旧尺寸渲染，重新播放当前状态刷新
+        state = self._current_state
+        self._play_state(state or "idle", loop=self._current_looping)
 
     def closeEvent(self, event):
         self.cfg.data["window"] = {"x": self.x(), "y": self.y()}
