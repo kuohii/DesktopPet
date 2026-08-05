@@ -1,6 +1,16 @@
 # 桌宠 DesktopPet
 
-透明置顶的桌面宠物：显示角色动画，单击弹台词，可拖拽，自动休眠。
+透明置顶的桌面宠物：显示角色动画，单击弹台词，可拖拽，会自动犯困。喂它吃东西心情会变好，整点报时，还会提醒你喝水。
+
+## 功能
+
+- 6 套动画循环：待机、眨眼、卖萌、犯困、拖动、提醒
+- 单击/双击弹随机台词（台词存在 `config.json` 里，可以自己改）
+- 右键菜单：喂食、说句话、吐舌头、戳一下、放大缩小、退出
+- 喂食涨心情和好感度，数据存本地，重启不丢
+- 整点报时、45-60 分钟提醒喝水（右键可开关）
+- 拖动它，松手它会自己弹回去
+- 窗口位置自动记忆
 
 ## 给使用者（无需任何环境）
 
@@ -48,19 +58,27 @@ python -m PyInstaller pet.spec --noconfirm
 
 ## 素材要求
 
-- 帧序列：`assets/<state>/frame_000.png` 透明 PNG
-- 支持状态：`idle`（待机循环）、`click`（单击）、`drag`（拖拽）、`sleep`（休眠）
-- 用 AI 工具（即梦/可灵）生成视频后，用 `tools/process_assets.py` 转帧：
+- 帧序列：`assets/<state>/frame_000.png` 透明 PNG，从 000 开始连续编号
+- 支持状态：`idle`（待机循环）、`wink`（眨眼）、`native`（卖萌）、`sleep`（犯困）、`drag`（拖拽）、`notice`（提醒）
+- 用 AI 工具（豆包/可灵）生成视频后，用 `tools/process_assets.py` 转帧：
   ```bash
-  python tools/process_assets.py 视频.mp4 idle --mode rembg --size 110x150
+  python tools/process_assets.py 视频.mp4 idle --mode green
+  python tools/process_assets.py 视频.mp4 wink --mode rembg
   ```
-- 素材要求：纯色/绿幕背景、人物居中留白、时长 2-4 秒、动作循环
+  - `--mode green`：绿幕视频直接抠色（最快）
+  - `--mode rembg`：AI 抠图，动漫风格建议加 `--model isnet-anime`
+- 素材要求：纯色/绿幕背景、人物居中留白、时长 2-4 秒、动作循环（首尾帧一致）
 
 ## 配置项（config.json）
 
 | 项 | 说明 |
 |----|------|
-| `lines` | 单击时的随机台词 |
+| `lines` | 单击/双击时的随机台词，改成你喜欢的话 |
 | `fps` | 动画帧率 |
 | `scale` | 显示缩放比例 |
 | `window` | 记住的窗口位置 |
+| `mood` / `affection` | 心情值 / 好感度（喂食会涨） |
+| `hourly_chime` | 整点报时开关 |
+| `water_remind` | 喝水提醒开关 |
+
+改完台词/设置后直接重启程序生效，不用重新打包。

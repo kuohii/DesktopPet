@@ -2,8 +2,13 @@
 __pycache__/
 *.pyc
 
-# 本地环境
+# 本地环境 / 工具
 .claude/
+.baoyu-skills/
+.workbuddy/
+
+# 公众号文章素材（含个人照片，不进仓库）
+article/
 
 # 原始视频素材（已转成帧序列）
 *.mp4
@@ -14,8 +19,16 @@ build/
 dist/
 *.spec.bak
 
+# 未接入代码的素材 / 调试图
+assets/happy/
+assets_preview.png
+drag_check.png
+drag_f0_bottom.png
+生成Q版动漫角色图片.png
+
 # 临时/调试
 _*.py
 _*.png
 _*.jpg
 _*.txt
+_*.md
