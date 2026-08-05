@@ -14,17 +14,31 @@
 
 ## 给使用者（无需任何环境）
 
-| 平台 | 文件 | 说明 |
-|------|------|------|
-| Windows | `DesktopPet-Windows.zip` | 解压后运行文件夹里的 `DesktopPet.exe` |
-| macOS | `DesktopPet-macOS.zip` | 解压后得到 `DesktopPet.app`，双击运行 |
+### 第一步：下载成品
 
-- 免安装、免 Python
-- **请保持整个文件夹完整**（程序依赖同目录的 `_internal` 文件夹）
-- 数据（配置/素材）存在用户目录：
+桌宠的成品是自动打包好的，在 GitHub 的 **Actions 页面**里下载：
+
+1. 打开仓库页面 https://github.com/kuohii/DesktopPet
+2. 点击页面顶部的 **Actions** 标签页
+3. 在列表里找最新的 **Build DesktopPet** 那条（状态是绿色勾 ✅）
+4. 点进这条，往下拉到页面底部，会看到 **Artifacts** 区域
+5. 点你系统对应的文件下载：
+   - Windows 点 `DesktopPet-Windows.zip`
+   - macOS 点 `DesktopPet-macOS.zip`
+
+### 第二步：解压运行
+
+| 平台 | 解压后运行 |
+|------|-----------|
+| Windows | 解压得到 `DesktopPet/` 文件夹，双击里面的 `DesktopPet.exe` |
+| macOS | 解压得到 `DesktopPet.app`，双击运行 |
+
+- 免安装、免 Python，解压即用
+- **请保持整个文件夹完整**（程序依赖同目录的 `_internal` 文件夹，缺了会启动失败）
+- 数据（配置/素材）存在用户目录，和程序文件夹分开：
   - Windows: `%LOCALAPPDATA%\DesktopPet\`
   - macOS: `~/Library/Application Support/DesktopPet/`
-- 右键 → 退出（macOS 也可 Cmd+Q）
+- 退出：右键桌宠 → 退出（macOS 也可 Cmd+Q）
 
 ### macOS 首次打开提示"无法验证开发者"
 
@@ -45,11 +59,16 @@ python -m PyInstaller pet.spec --noconfirm
 
 ### 自动打包（Windows + macOS 双平台，无需 Mac）
 
-1. 把项目推到 GitHub
-2. 在仓库页面：**Actions** → **Build DesktopPet** → **Run workflow**
-3. 跑完后在 workflow 的 **Artifacts** 里下载：
-   - `DesktopPet-Windows.zip` → 内含 `DesktopPet.exe`
-   - `DesktopPet-macOS.zip` → 内含 `DesktopPet.app`
+只要把代码推到 GitHub（push 或打 v 开头的 tag），**Actions 会自动跑一遍打包**，每次 push 都会生成最新的 Windows 和 macOS 成品，下载位置同上文「给使用者」的第一步。
+
+也可以手动触发一次：
+1. 仓库页面 → **Actions** → 左侧 **Build DesktopPet**
+2. 点右上角 **Run workflow** → 选分支 → 绿色 **Run workflow** 按钮
+3. 等 1-2 分钟跑完（状态变绿勾 ✅），往下拉到底部 **Artifacts** 下载
+
+下载后的文件对应：
+- `DesktopPet-Windows.zip` → 内含 `DesktopPet.exe`（Windows）
+- `DesktopPet-macOS.zip` → 内含 `DesktopPet.app`（macOS）
 
 ### 修改台词 / 素材
 
