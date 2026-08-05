@@ -42,7 +42,7 @@ class PetAnimator(QObject):
         base = Path(assets_dir)
         self._pixmaps = {}   # state -> [QPixmap]
         self._movies = {}    # state -> QMovie
-        for state in ("idle", "click", "notice", "drag", "sleep"):
+        for state in ("idle", "wink", "native", "sleep", "drag", "notice"):
             self._load_state(base, state)
         self._fallback = [make_placeholder()]
         self._timer = QTimer(self)

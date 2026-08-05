@@ -3,7 +3,7 @@
 用法:
     python tools/process_assets.py <输入文件> <状态> [选项]
 
-状态: idle(待机) | click(点击) | notice(提醒)
+状态: idle(待机) | wink(眨眼) | native(吐舌) | sleep(休眠) | drag(拖拽) | notice(提醒) | happy(开心) | click(点击)
 选项:
     --mode green|rembg  抠图方式（默认 green：绿幕抠图；rembg：AI 自动抠像）
     --fps N             输出帧率（默认 12）
@@ -235,6 +235,35 @@ def rembg_remove(frame):
     return np.array(remove(frame))  # RGBA
 
 
+def fix_edge_dark(rgba, threshold=100):
+    """修复 AI 抠图边缘泛黑（黑边）。
+
+    rembg 会把绿幕背景混进边缘半透明带，导致整圈边缘发黑。
+    方案：边缘像素颜色用内部实心像素填充，alpha 二值化后轻羽化，
+    黑边彻底消除（卡通角色边缘瘦 1px 视觉无感）。
+    """
+    from scipy import ndimage
+    a = rgba[:, :, 3].astype(np.float32)
+    rgb = rgba[:, :, :3]
+    mask = a > threshold
+    if not mask.any():
+        return rgba
+    solid = ndimage.binary_erosion(mask, iterations=1)
+    solid = solid if solid.any() else mask
+    out = rgb.copy()
+    idxs = np.argwhere(mask & ~solid)
+    if len(idxs):
+        dist, nearest = ndimage.distance_transform_edt(~solid, return_indices=True)
+        for ch in range(3):
+            vals = rgb[nearest[0][idxs[:, 0], idxs[:, 1]],
+                       nearest[1][idxs[:, 0], idxs[:, 1]], ch]
+            out[idxs[:, 0], idxs[:, 1], ch] = vals
+    dist_in = ndimage.distance_transform_edt(mask)
+    a2 = np.where(mask, np.clip(255 * dist_in, 0, 255), 0).astype(np.uint8)
+    a2[a2 < 40] = 0
+    return np.dstack([out, a2]).astype(np.uint8)
+
+
 def crop_to_content(bgra, margin=0.08):
     """按不透明内容裁剪并四周留边，避免头发/裙摆贴边被切"""
     a = bgra[..., 3]
@@ -284,8 +313,8 @@ def main():
     ap.add_argument("--out", default="assets")
     args = ap.parse_args()
 
-    if args.state not in ("idle", "click", "notice"):
-        raise SystemExit("状态必须是 idle / click / notice")
+    if args.state not in ("idle", "click", "notice", "wink", "native", "sleep", "drag", "happy"):
+        raise SystemExit("状态必须是 idle / click / notice / wink / native / sleep / drag / happy")
     size = None
     if args.size:
         parts = args.size.lower().split("x")
@@ -324,6 +353,9 @@ def main():
         else:
             bgra = rembg_remove(f)
         bgra = fit_canvas(bgra, size)
+        # 边缘修复必须在 resize 之后：resize 插值会重新引入黑边
+        if args.mode == "rembg":
+            bgra = fix_edge_dark(bgra)
         cv2.imwrite(str(out_dir / f"frame_{i:03d}.png"), bgra)
     print(f"完成：{len(frames)} 帧 → {out_dir}（重启桌宠生效）")
 
